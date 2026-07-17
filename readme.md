@@ -1,6 +1,6 @@
 # 📂 AWS File Type Validation API
 
-A serverless AWS application that validates uploaded files based on their file extension. Only **.pdf** and **.txt** files are accepted and stored in Amazon S3, while all other file types are rejected. The application is built using **AWS Lambda**, **Amazon API Gateway**, **Amazon S3**, **CloudWatch**, and a responsive **HTML, CSS, and JavaScript** frontend.
+A **Serverless File Validation API** built using **AWS Lambda**, **Amazon API Gateway**, **Amazon S3**, and **Amazon CloudWatch**. This application validates uploaded files based on their file extension. Only **PDF** and **TXT** files are accepted and stored in Amazon S3, while unsupported file types are rejected by the backend.
 
 ---
 
@@ -9,11 +9,11 @@ A serverless AWS application that validates uploaded files based on their file e
 - 📄 Accepts only **.pdf** and **.txt** files
 - ❌ Rejects unsupported file types
 - ☁️ Uploads valid files to Amazon S3
-- ⚡ Serverless backend using AWS Lambda
+- ⚡ Serverless backend powered by AWS Lambda
 - 🌐 REST API using Amazon API Gateway
-- 📊 Request logging with Amazon CloudWatch
-- 🎨 Responsive and modern frontend
-- 🌍 Displays AWS Region in API response
+- 📊 CloudWatch logging and monitoring
+- 🎨 Modern responsive frontend
+- 🌍 Returns AWS Region in API response
 
 ---
 
@@ -25,34 +25,38 @@ A serverless AWS application that validates uploaded files based on their file e
 - JavaScript
 
 ### AWS Services
-- Amazon S3
-- AWS Lambda
 - Amazon API Gateway
+- AWS Lambda
+- Amazon S3
 - Amazon CloudWatch
+
+### Tools
+- Git
+- GitHub
 
 ---
 
-# 🏗️ Project Architecture
+# 🏗️ AWS Architecture
 
 ```text
-             User
-               │
-               ▼
-     HTML / CSS / JavaScript
-               │
-               ▼
-        Amazon API Gateway
-               │
-               ▼
-          AWS Lambda
-         /          \
-        ▼            ▼
- Amazon S3      CloudWatch
+                 User
+                   │
+                   ▼
+     HTML / CSS / JavaScript Frontend
+                   │
+                   ▼
+          Amazon API Gateway
+                   │
+                   ▼
+            AWS Lambda Function
+             │               │
+             ▼               ▼
+       Amazon S3       CloudWatch Logs
 ```
 
 ---
 
-# 📂 Project Structure
+## 📂 Project Structure
 
 ```text
 AWS-File-Type-Validation-API/
@@ -70,70 +74,70 @@ AWS-File-Type-Validation-API/
 
 ## 🏠 Home Page
 
-<img width="791" alt="Home Page" src="https://github.com/user-attachments/assets/7922e70a-30d6-4570-808c-3aa34061ab24" />
+<img width="1020" alt="Home Page" src="https://github.com/user-attachments/assets/d673c4a2-4bab-426a-8b46-7a529c00a221" />
 
 ---
 
 ## ✅ File Accepted
 
-<img width="814" alt="File Accepted" src="https://github.com/user-attachments/assets/8a559f0c-e8a1-4e75-8a26-e1f71bb5d383" />
+<img width="1137" alt="File Accepted" src="https://github.com/user-attachments/assets/5b2f7958-c7cd-499d-af4b-7d1ead64e9ec" />
 
 ---
 
 ## ❌ File Rejected
 
-<img width="1542" alt="File Rejected" src="https://github.com/user-attachments/assets/80afbf6d-971f-4ef8-b71a-18b5b58ed53e" />
+<img width="1008" alt="File Rejected" src="https://github.com/user-attachments/assets/731a42c3-8650-4ae0-bf0d-115b59bf414d" />
 
 ---
 
 ## ☁️ Amazon S3 Bucket
 
-<img width="1111" alt="S3 Bucket" src="https://github.com/user-attachments/assets/0637de6b-3b48-4377-a7ae-ecffe8eb1f47" />
+<img width="1213" alt="Amazon S3 Bucket" src="https://github.com/user-attachments/assets/2ac69797-53ca-4ba9-ac78-cd8237464f9c" />
 
 ---
 
 ## ⚡ AWS Lambda Function
 
-<img width="538" alt="Lambda Function" src="https://github.com/user-attachments/assets/f23c7cce-3dff-4b27-ba12-ec89d2a6e63b" />
+<img width="1890" alt="AWS Lambda Function" src="https://github.com/user-attachments/assets/641bc860-a813-4262-82fa-b886ca09f913" />
 
 ---
 
 ## 📊 CloudWatch Logs
 
-<img width="1623" alt="CloudWatch Logs" src="https://github.com/user-attachments/assets/fcbe7ae9-ce50-4e1b-9f7b-627f5fc6f105" />
+<img width="1594" alt="CloudWatch Logs" src="https://github.com/user-attachments/assets/222a1e81-098c-47a3-9240-5467a932e40b" />
 
 ---
 
 # 🔄 Workflow
 
-1. User selects a file from the frontend.
+1. User selects any file from the web application.
 2. The frontend sends the file to Amazon API Gateway.
 3. API Gateway invokes the AWS Lambda function.
-4. Lambda validates the file extension.
-5. If the file is **.pdf** or **.txt**, it is uploaded to Amazon S3.
+4. Lambda validates the uploaded file.
+5. If the file extension is **.pdf** or **.txt**, the file is uploaded to Amazon S3.
 6. Unsupported file types are rejected.
-7. Lambda records the request details in Amazon CloudWatch.
-8. The API returns the validation result and AWS region to the frontend.
+7. CloudWatch records request logs and execution details.
+8. The API returns the validation result to the frontend.
 
 ---
 
 # 📌 API Response
 
-### Accepted File
+### ✅ Accepted
 
 ```json
 {
-  "message": "File Accepted",
-  "region": "ap-south-1"
+    "message": "File Accepted",
+    "region": "ap-south-1"
 }
 ```
 
-### Rejected File
+### ❌ Rejected
 
 ```json
 {
-  "message": "File Rejected",
-  "region": "ap-south-1"
+    "message": "File Rejected",
+    "region": "ap-south-1"
 }
 ```
 
@@ -141,23 +145,26 @@ AWS-File-Type-Validation-API/
 
 # 🎯 Learning Outcomes
 
-- Building REST APIs with Amazon API Gateway
-- Creating AWS Lambda functions
+Through this project I learned:
+
+- Building REST APIs using Amazon API Gateway
+- Creating serverless applications with AWS Lambda
 - Uploading files to Amazon S3
-- Implementing serverless architecture
-- Logging and monitoring with CloudWatch
-- Connecting a frontend with AWS services
-- Handling file validation in a serverless environment
+- File validation using backend logic
+- Logging and monitoring with Amazon CloudWatch
+- Connecting a frontend application with AWS services
+- Working with serverless architecture
 
 ---
 
-# 🔮 Future Improvements
+# 🚀 Future Improvements
 
-- Support drag-and-drop file uploads
-- Validate MIME types in addition to file extensions
-- Add user authentication using Amazon Cognito
-- Store upload history in Amazon DynamoDB
-- Generate pre-signed URLs for secure uploads
+- 🔐 User Authentication (Amazon Cognito)
+- 📄 File size validation
+- 🗂️ MIME type validation
+- 🗃️ Upload history using Amazon DynamoDB
+- 🔗 Generate Pre-signed S3 URLs
+- 📊 Upload analytics dashboard
 
 ---
 
@@ -165,9 +172,21 @@ AWS-File-Type-Validation-API/
 
 **Mohit Patel**
 
-B.Tech – Artificial Intelligence & Machine Learning
+**B.Tech – Artificial Intelligence & Machine Learning (AIML)**
 
-Learning AWS Cloud & Java Development
+### Currently Learning
+
+- ☁️ AWS Cloud
+- ☕ Java
+- 🌐 REST APIs
+- 🛠️ Git & GitHub
+
+### GitHub
+
+**https://github.com/MohitPatel6858**
 
 ---
-⭐ If you found this project helpful, consider giving it a **Star** on GitHub.
+
+## ⭐ Support
+
+If you found this project helpful, please consider giving it a **⭐ Star** on GitHub.
