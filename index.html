@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS File Validation API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- ============== Header ============== -->
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M12 12V21M12 12L20 7.5M12 12L4 7.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="header__name">AWS File Validation API</span>
+      </div>
+      <p class="header__subtitle">Upload PDF and TXT files securely using AWS Lambda and Amazon S3.</p>
+    </header>
+
+    <!-- ============== Statistics ============== -->
+    <section class="stats" aria-label="Upload statistics">
+      <div class="stat">
+        <span class="stat__label">Total uploads</span>
+        <span class="stat__value" id="statTotal">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Accepted</span>
+        <span class="stat__value stat__value--success" id="statAccepted">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Rejected</span>
+        <span class="stat__value stat__value--error" id="statRejected">0</span>
+      </div>
+    </section>
+
+    <!-- ============== Upload card ============== -->
+    <section class="card" aria-label="Upload a file">
+      <div
+        class="dropzone"
+        id="dropzone"
+        tabindex="0"
+        role="button"
+        aria-label="Drag and drop a file, or browse to select one"
+      >
+        <input
+          type="file"
+          id="fileInput"
+          accept=".pdf,.txt,application/pdf,text/plain"
+          hidden
+        />
+
+        <svg class="dropzone__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 15V4M12 4L8 8M12 4L16 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 15V17.5C5 18.8807 6.11929 20 7.5 20H16.5C17.8807 20 19 18.8807 19 17.5V15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+
+        <p class="dropzone__title">Drag and drop a file here</p>
+        <p class="dropzone__or">or</p>
+        <button type="button" class="btn btn--secondary" id="browseBtn">Browse file</button>
+        <p class="dropzone__hint">PDF or TXT, up to 10 MB</p>
+      </div>
+
+      <!-- Selected file row -->
+      <div class="file-row" id="fileRow" hidden>
+        <div class="file-row__info">
+          <span class="file-row__name" id="fileName">filename.pdf</span>
+          <span class="file-row__size" id="fileSize">0 KB</span>
+        </div>
+        <button type="button" class="link-btn" id="removeFile" aria-label="Remove selected file">Remove</button>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress" id="progressWrap" hidden>
+        <div class="progress__track">
+          <div class="progress__bar" id="progressBar"></div>
+        </div>
+        <span class="progress__label" id="progressLabel">Uploading…</span>
+      </div>
+
+      <button type="button" class="btn btn--primary btn--full" id="uploadBtn" disabled>
+        Upload file
+      </button>
+    </section>
+
+    <!-- ============== Response ============== -->
+    <section class="card card--response" id="responseCard" hidden aria-label="Upload result">
+      <div class="response__top">
+        <span class="badge" id="responseBadge">Accepted</span>
+        <span class="response__time" id="respTime">—</span>
+      </div>
+      <dl class="response__details">
+        <div class="response__row">
+          <dt>File name</dt>
+          <dd id="respFilename">—</dd>
+        </div>
+        <div class="response__row">
+          <dt>Region</dt>
+          <dd id="respRegion">—</dd>
+        </div>
+        <div class="response__row">
+          <dt>Message</dt>
+          <dd id="respMessage">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============== History ============== -->
+    <section class="card" aria-label="Upload history">
+      <div class="card__header">
+        <h2 class="card__title">Recent uploads</h2>
+        <span class="card__meta" id="historyMeta">Last 10</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Filename</th>
+              <th scope="col">Status</th>
+              <th scope="col">Region</th>
+              <th scope="col">Time</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr class="empty-row" id="emptyRow">
+              <td colspan="4">No uploads yet. Your history will appear here.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>AWS File Validation API</span>
+    </footer>
+
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
