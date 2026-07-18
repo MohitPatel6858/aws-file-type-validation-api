@@ -18,11 +18,11 @@
 
 # 📌 Project Overview
 
-AWS File Type Validation API is a **Serverless File Validation System** developed using **AWS Cloud Services**.
+AWS File Type Validation API is a **Serverless File Validation System** built using **AWS Cloud Services**.
 
-The application allows users to upload files through a modern web interface. The backend validates the uploaded file extension using **AWS Lambda**. Only **PDF (.pdf)** and **Text (.txt)** files are accepted and uploaded to **Amazon S3**, while unsupported file types are rejected. **Amazon CloudWatch** records execution logs for monitoring and debugging.
+The application allows users to upload files through a modern web interface. The backend validates the uploaded file extension using **AWS Lambda**. Only **PDF (.pdf)** and **TXT (.txt)** files are accepted and uploaded to **Amazon S3**, while unsupported file types are rejected.
 
-This project demonstrates how AWS Serverless services can be integrated to build a secure, scalable, and efficient file validation solution.
+This project demonstrates how **Amazon API Gateway**, **AWS Lambda**, **Amazon S3**, and **Amazon CloudWatch** work together to build a secure, scalable, and serverless file validation solution.
 
 ---
 
@@ -36,36 +36,22 @@ This project demonstrates how AWS Serverless services can be integrated to build
 
 # 🏗️ AWS Architecture
 
-```text
-                 User
-                   │
-                   ▼
-      HTML • CSS • JavaScript Frontend
-                   │
-             HTTP Request
-                   │
-                   ▼
-          Amazon API Gateway
-                   │
-                   ▼
-            AWS Lambda Function
-              │            │
-              ▼            ▼
-       Amazon S3     CloudWatch Logs
-```
+<p align="center">
+<img src="https://github.com/user-attachments/assets/a6446770-ab94-4395-a097-86cdac27f54b" width="100%" alt="AWS File Type Validation API Architecture">
+</p>
 
 ---
 
 # ✨ Features
 
-- 📄 Accepts only PDF (.pdf) and TXT (.txt) files
+- 📄 Accepts only **PDF (.pdf)** and **TXT (.txt)** files
 - ❌ Rejects unsupported file types
 - ☁️ Uploads valid files to Amazon S3
 - ⚡ Serverless backend powered by AWS Lambda
 - 🌐 REST API using Amazon API Gateway
-- 📊 CloudWatch logging and monitoring
-- 🎨 Responsive and user-friendly frontend
-- 🌍 Returns AWS Region in API response
+- 📊 CloudWatch Logging & Monitoring
+- 🎨 Modern Responsive Frontend
+- 🌍 Returns AWS Region in API Response
 
 ---
 
@@ -93,7 +79,7 @@ This project demonstrates how AWS Serverless services can be integrated to build
 
 | Service | Purpose |
 |---------|---------|
-| Amazon S3 | Store Valid Files |
+| Amazon S3 | Static Website Hosting & Valid File Storage |
 | Amazon API Gateway | REST API Communication |
 | AWS Lambda | File Validation Logic |
 | Amazon CloudWatch | Monitoring & Logging |
@@ -103,7 +89,7 @@ This project demonstrates how AWS Serverless services can be integrated to build
 
 # 🌐 Amazon S3
 
-The validated files are securely uploaded and stored in **Amazon S3**. Only files with supported extensions are accepted by the Lambda function.
+The frontend is hosted using **Amazon S3 Static Website Hosting**. After validation, all supported files are securely uploaded and stored in an Amazon S3 bucket.
 
 <img src="https://github.com/user-attachments/assets/2ac69797-53ca-4ba9-ac78-cd8237464f9c">
 
@@ -111,7 +97,7 @@ The validated files are securely uploaded and stored in **Amazon S3**. Only file
 
 # 🚪 Amazon API Gateway
 
-Amazon API Gateway acts as the entry point for the application and forwards incoming HTTP requests to AWS Lambda.
+Amazon API Gateway acts as the entry point for the application and exposes the REST endpoint used by the frontend.
 
 ### REST API
 
@@ -123,7 +109,7 @@ Amazon API Gateway acts as the entry point for the application and forwards inco
 
 # ⚡ AWS Lambda
 
-The Lambda function performs all backend processing for file validation.
+AWS Lambda performs all backend processing for file validation.
 
 ### Responsibilities
 
@@ -132,7 +118,7 @@ The Lambda function performs all backend processing for file validation.
 - Reject unsupported file types
 - Upload valid files to Amazon S3
 - Return JSON response
-- Generate CloudWatch logs
+- Generate CloudWatch execution logs
 
 <img src="https://github.com/user-attachments/assets/641bc860-a813-4262-82fa-b886ca09f913">
 
@@ -140,7 +126,7 @@ The Lambda function performs all backend processing for file validation.
 
 # 📊 Amazon CloudWatch
 
-Amazon CloudWatch stores Lambda execution logs, making it easier to monitor application activity and troubleshoot issues.
+Amazon CloudWatch captures Lambda execution logs and helps monitor application performance, requests, and debugging.
 
 <img src="https://github.com/user-attachments/assets/222a1e81-098c-47a3-9240-5467a932e40b">
 
@@ -149,39 +135,44 @@ Amazon CloudWatch stores Lambda execution logs, making it easier to monitor appl
 # 🔄 Project Workflow
 
 ```text
-User
-
-↓
-
-Frontend (Amazon S3)
-
-↓
-
-Amazon API Gateway
-
-↓
-
-AWS Lambda
-
-├────────► Validate File Type
-│
-├────────► Valid File (.pdf / .txt)
-│            │
-│            ▼
-│      Upload to Amazon S3
-│
-└────────► Invalid File
-             │
-             ▼
-      Reject Request
-
-↓
-
-Amazon CloudWatch Logs
-
-↓
-
-Response Returned to User
+                              👤 User
+                                 │
+                                 ▼
+                  Amazon S3 Static Website Hosting
+                  (HTML • CSS • JavaScript Frontend)
+                                 │
+                                 │ Upload File
+                                 ▼
+                      Amazon API Gateway (POST)
+                                 │
+                                 ▼
+                    AWS Lambda - File Validation
+                                 │
+          ┌──────────────────────┴──────────────────────┐
+          │                                             │
+          ▼                                             ▼
+ Validate File Extension                     Write Execution Logs
+ (.pdf / .txt ?)                             Amazon CloudWatch
+          │
+     ┌────┴────┐
+     │         │
+     ▼         ▼
+ Valid File   Invalid File
+     │         │
+     ▼         ▼
+Upload to   Return Error
+Amazon S3     Response
+     │         │
+     └────┬────┘
+          │
+          ▼
+  Return JSON Response
+          │
+          ▼
+        Frontend
+          │
+          ▼
+Display Success / Failure Message
 ```
 
 ---
@@ -252,12 +243,12 @@ This project helped me gain practical experience in:
 - AWS Serverless Architecture
 - Amazon API Gateway
 - AWS Lambda
-- Amazon S3
+- Amazon S3 Static Website Hosting
+- Amazon S3 Object Storage
 - Amazon CloudWatch
 - IAM Roles & Policies
 - REST API Development
 - Backend File Validation
-- Static Website Hosting
 - AWS Service Integration
 
 ---
@@ -269,7 +260,7 @@ This project helped me gain practical experience in:
 - MIME Type Validation
 - Upload History using Amazon DynamoDB
 - Generate Pre-Signed S3 URLs
-- File Upload Analytics Dashboard
+- Upload Analytics Dashboard
 
 ---
 
@@ -279,7 +270,7 @@ This project helped me gain practical experience in:
 
 **B.Tech – Artificial Intelligence & Machine Learning**
 
-AWS Cloud | Java 
+AWS Cloud | Java | Web Development
 
 ### Connect with Me
 
