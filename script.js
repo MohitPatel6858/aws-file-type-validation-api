@@ -13,9 +13,10 @@ const API_BASE_URL = "https://gfhixgd066.execute-api.ap-south-1.amazonaws.com";
 
 // ---- Constants -------------------------------------------------------
 
-const ALLOWED_EXTENSIONS = [".pdf", ".txt"];
-const ALLOWED_MIME_TYPES = ["application/pdf", "text/plain"];
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+// NOTE: File type is no longer validated on the frontend.
+// Any file the user selects is sent to the API, and AWS Lambda
+// is responsible for deciding whether it is accepted or rejected.
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB (client-side size guard only)
 const MAX_HISTORY_ROWS = 10;
 
 // ---- Application state ------------------------------------------------
@@ -114,14 +115,17 @@ function init() {
   uploadBtn.addEventListener("click", uploadSelectedFile);
 }
 
-// ---- File selection & validation ------------------------------------------
+// ---- File selection ------------------------------------------------
 
+/**
+ * Handles a newly selected/dropped file.
+ * File TYPE is intentionally NOT validated here anymore — any file
+ * is accepted into the UI and forwarded to the API. Lambda is the
+ * single source of truth for whether a file is valid.
+ * We still guard against absurdly large files client-side to avoid
+ * wasting bandwidth/time, but the server should enforce its own limit too.
+ */
 function handleFileSelection(file) {
-  if (!isFileTypeAllowed(file)) {
-    showToast("error", "Unsupported file type", `"${file.name}" must be a PDF or TXT file.`);
-    return;
-  }
-
   if (file.size > MAX_FILE_SIZE_BYTES) {
     showToast("error", "File too large", `"${file.name}" exceeds the 10 MB limit.`);
     return;
@@ -131,15 +135,6 @@ function handleFileSelection(file) {
   displaySelectedFile(file);
   hideResponseCard();
   uploadBtn.disabled = false;
-}
-
-function isFileTypeAllowed(file) {
-  const extension = "." + (file.name.split(".").pop() || "").toLowerCase();
-  const extensionAllowed = ALLOWED_EXTENSIONS.includes(extension);
-  // Some browsers report an empty MIME type for .txt files on certain OSes,
-  // so we fall back to the extension check in that case.
-  const typeAllowed = ALLOWED_MIME_TYPES.includes(file.type) || file.type === "";
-  return extensionAllowed && typeAllowed;
 }
 
 function displaySelectedFile(file) {
@@ -192,20 +187,22 @@ async function uploadSelectedFile() {
       data = {};
     }
 
-    if (!response.ok) {
+    // IMPORTANT: some Lambda setups return a non-2xx HTTP status (e.g. 400)
+    // for a REJECTED file, not just for genuine network/server errors.
+    // So "not response.ok" alone doesn't mean the request failed — we only
+    // treat it as a real error if the body doesn't contain an actual
+    // validation verdict from Lambda (no "accepted" field and no
+    // "File Accepted" / "File Rejected" message).
+    const hasVerdict =
+      data && (data.accepted !== undefined || /file (accepted|rejected)/i.test(data.message || ""));
+
+    if (!response.ok && !hasVerdict) {
       throw new Error(data.message || `Upload failed (status ${response.status}).`);
     }
 
     setProgress(100, "Done");
 
-    const result = {
-      filename: data.filename || file.name,
-      message: data.message || "File processed.",
-      region: data.region || "—",
-      accepted:
-        data.accepted !== undefined ? Boolean(data.accepted) : !/reject/i.test(data.message || ""),
-      time: new Date(),
-    };
+    const result = buildResultFromResponse(data, file);
 
     showResponseCard(result);
     addHistoryRow(result);
@@ -218,11 +215,46 @@ async function uploadSelectedFile() {
 
     clearSelectedFile();
   } catch (error) {
+    // Network failure, timeout, or any thrown error above (including
+    // non-OK HTTP responses) lands here. Counters are NOT updated because
+    // Lambda never got a chance to make (or successfully return) a decision.
     showToast("error", "Upload failed", error.message || "Could not reach the API.");
   } finally {
     state.isUploading = false;
     setUploadingState(false);
   }
+}
+
+/**
+ * Normalizes the Lambda response into a consistent result object.
+ * Acceptance is determined by (in priority order):
+ *   1. An explicit boolean `data.accepted` field, if present.
+ *   2. The literal message text "File Accepted" / "File Rejected"
+ *      returned by the Lambda function.
+ *   3. A loose regex fallback in case the wording varies slightly.
+ */
+function buildResultFromResponse(data, file) {
+  const message = data.message || "File processed.";
+
+  let accepted;
+  if (data.accepted !== undefined) {
+    accepted = Boolean(data.accepted);
+  } else if (/file accepted/i.test(message)) {
+    accepted = true;
+  } else if (/file rejected/i.test(message)) {
+    accepted = false;
+  } else {
+    // Fallback: assume acceptance unless the message clearly says otherwise.
+    accepted = !/reject/i.test(message);
+  }
+
+  return {
+    filename: data.filename || file.name,
+    message,
+    region: data.region || "—",
+    accepted,
+    time: new Date(),
+  };
 }
 
 function setUploadingState(isUploading) {
@@ -282,6 +314,8 @@ function addHistoryRow(result) {
 
 // ---- Statistics -----------------------------------------------------
 
+// Called only after a successful round-trip to Lambda (i.e. Lambda
+// actually rendered a verdict). Network/server errors never reach here.
 function updateStatistics(result) {
   state.totalUploads += 1;
   if (result.accepted) {
